@@ -101,7 +101,7 @@ npm run build
 npm run check:assets
 ```
 
-Compatibility status: local checks are verified on Node.js `26.13.0` with npm `12.2.2` (2026-11-07), including a clean `npm ci`, type checks, 139 tests, build, asset budgets, and an `npm audit` with 0 vulnerabilities.
+Compatibility status: local checks are verified on Node.js `26.14.0` with npm `12.2.3` (2026-12-06), including a clean `npm ci`, type checks, 139 tests, build, asset budgets, and an `npm audit` with 0 vulnerabilities.
 
 Notes:
 - keep `.env` out of version control
