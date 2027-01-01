@@ -5,6 +5,7 @@ import { test } from "../support/harness.js";
 import {
   extractPrefixIndexPrefix,
   parseSubmissionPage,
+  parseSubmissionPageWithIssues,
   parseSubmittedChallenges
 } from "../../src/parsers/submitting-parser.js";
 
@@ -82,4 +83,68 @@ test("parseSubmissionPage finds the real 100 years later 500px Entries gallery a
 
   assert.equal(entries.length, 190);
   assert.equal(external?.sourceUrl, "http://memoire-net.org/article.php3?id_article=141");
+});
+
+test("parseSubmissionPage closes the gallery when the closing tag follows other text", () => {
+  const wikiText = [
+    "===={{Entries tag}}====",
+    "<gallery mode=\"packed-hover\" widths=250px>",
+    "File:First.jpg|First",
+    "File:Last.jpg|Last </gallery><noinclude>",
+    "[[Category:Photo challenge subpages]]",
+    "</noinclude>"
+  ].join("\n");
+
+  assert.deepEqual(parseSubmissionPage(wikiText).map((entry) => entry.fileName), ["First.jpg", "Last.jpg"]);
+});
+
+test("parseSubmissionPage ignores a closing tag inside a comment", () => {
+  const wikiText = [
+    "===={{Entries tag}}====",
+    "<gallery>",
+    "<!-- add files above </gallery> -->",
+    "File:First.jpg <!-- </gallery> -->",
+    "File:Second.jpg",
+    "</gallery>"
+  ].join("\n");
+
+  assert.deepEqual(parseSubmissionPage(wikiText).map((entry) => entry.fileName), ["First.jpg", "Second.jpg"]);
+});
+
+test("parseSubmissionPageWithIssues skips pasted HTML and reports it", () => {
+  const wikiText = [
+    "===={{Entries tag}}====",
+    "<gallery>",
+    "<a href=\"https://commons.wikimedia.org/wiki/File:Glocken_gestapelt.jpg\">Someone</a>, CC0, via Wikimedia Commons",
+    "File:Kept.jpg",
+    "<br>",
+    "<a href=\"https://commons.wikimedia.org/wiki/File:Baugerr%C3%BCststangen.jpg\"><img></a> </gallery><noinclude>"
+  ].join("\n");
+
+  const parsed = parseSubmissionPageWithIssues(wikiText);
+
+  assert.deepEqual(parsed.entries.map((entry) => entry.fileName), ["Kept.jpg"]);
+  assert.equal(parsed.issues.length, 3);
+  assert.match(parsed.issues[0], /\[\[:File:Glocken gestapelt\.jpg\]\]/);
+  assert.match(parsed.issues[1], /<nowiki>&lt;br><\/nowiki>/);
+  assert.match(parsed.issues[2], /\[\[:File:Baugerrüststangen\.jpg\]\]/);
+});
+
+test("parseSubmissionPage normalizes file names the way MediaWiki does", () => {
+  const wikiText = [
+    "===={{Entries tag}}====",
+    "<gallery>",
+    "File:weight_stack.jpg",
+    "File:Baugerr%C3%BCststangen.jpg",
+    "File:Long  distance   bus.jpg",
+    "File: 100% wool.jpg",
+    "</gallery>"
+  ].join("\n");
+
+  assert.deepEqual(parseSubmissionPage(wikiText).map((entry) => entry.fileName), [
+    "Weight stack.jpg",
+    "Baugerrüststangen.jpg",
+    "Long distance bus.jpg",
+    "100% wool.jpg"
+  ]);
 });

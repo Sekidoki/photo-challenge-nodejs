@@ -34,7 +34,8 @@ function createMember(entry: SubmissionEntry, role: VotingEntryMemberRole): Voti
 function dedupeVotingEntries(entries: VotingEntry[]): VotingEntry[] {
   const seen = new Set<string>();
   return entries.filter((entry) => {
-    const key = entry.members.map((member) => `${member.role}:${member.fileName ?? ""}:${member.title}`).join("|||");
+    // A file listed twice is one entry even when the captions differ. Placeholders share a file name, so use their title.
+    const key = entry.members.map((member) => `${member.role}:${member.displayKind === "placeholder" ? member.title : member.fileName}`).join("|||");
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

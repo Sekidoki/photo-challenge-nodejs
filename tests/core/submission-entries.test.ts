@@ -84,3 +84,12 @@ test("assembleVotingEntries marks the Commons missing-image symbol as an untrace
     }
   ]);
 });
+
+test("assembleVotingEntries keeps one entry for a file listed twice with different captions", () => {
+  const assembly = assembleVotingEntries([
+    { fileName: "Same.jpg", title: "Same" },
+    { fileName: "Same.jpg", title: "A longer caption" }
+  ]);
+
+  assert.deepEqual(assembly.entries.map((entry) => entry.members[0].title), ["Same"]);
+});

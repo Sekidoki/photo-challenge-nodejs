@@ -5,7 +5,8 @@ import { assembleVotingEntries } from "../core/submission-entries.js";
 import {
   extractPrefixIndexPrefix,
   parseSubmittedChallenges,
-  parseSubmissionPage
+  parseSubmissionPage,
+  parseSubmissionPageWithIssues
 } from "../parsers/submitting-parser.js";
 import { renderVotingPage, resolveSubmissionWindow } from "../renderers/voting-page.js";
 import { jobStore } from "../infra/job-store.js";
@@ -60,6 +61,14 @@ export async function runCreateVotingWorkflow({
   });
   await writeFile(path.join(paths.generatedDir, `${challengeSlug}_voting.txt`), renderedVotingPage.text, "utf8");
   jobStore.appendMessage(jobId, `Rendered voting page with ${renderedVotingPage.includedCount} entries and ${renderedVotingPage.issueCount} issues.`);
+
+  if (renderedVotingPage.includedCount === 0) {
+    throw new Error(
+      `The voting page for "${request.challenge}" would have no entries, so nothing was published. `
+      + `${submissionAssembly.entries.length} entries were read from the submission page. `
+      + "Check that its gallery is complete and that the submission window is correct."
+    );
+  }
 
   updateProgress(jobId, { percent: 88, step: "Publishing pages", message: `Publish mode: ${request.publishMode}` });
   await publishPage(
@@ -153,10 +162,16 @@ async function loadSubmissionEntries(
   jobId: string
 ): Promise<{ entries: VotingEntry[]; issues: string[] }> {
   const submissionSources = sourcePages.filter((source) => source.title.startsWith(`Commons:Photo challenge/${request.challenge}`));
-  const assembly = assembleVotingEntries(
-    submissionSources.flatMap((source) => parseSubmissionPage(source.content)),
+  const parsedSources = submissionSources.map((source) => parseSubmissionPageWithIssues(source.content));
+  const parserIssues = parsedSources.flatMap((parsed) => parsed.issues);
+  for (const issue of parserIssues) {
+    jobStore.appendMessage(jobId, issue);
+  }
+  const assembled = assembleVotingEntries(
+    parsedSources.flatMap((parsed) => parsed.entries),
     request.entryMode ?? "single"
   );
+  const assembly = { entries: assembled.entries, issues: [...parserIssues, ...assembled.issues] };
   const fileNames = assembly.entries.flatMap((entry) => entry.members)
     .filter((member) => member.displayKind === "commons-file" && member.fileName)
     .map((member) => member.fileName as string);
