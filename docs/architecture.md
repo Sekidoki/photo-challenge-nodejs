@@ -232,7 +232,7 @@ Toolforge deployment is part of the system architecture because authentication s
 
 ### Production baseline
 
-The production service is `https://photo-challenge.toolforge.org/`, running as a single-replica `buildservice` in OAuth mode. As of 2026-11-07, the deployed and `main` baseline is commit `5e3448a` (build `photo-challenge-buildpacks-pipelinerun-s97m7`), built with the latest Toolforge buildpack versions; the Node.js `26.12.1` runtime layer was reused from the previous image and the npm layer was rebuilt. The root `Procfile` supplies the `web: npm start` process. The service reports as running; `/healthz` remains the required post-restart smoke check, and sign-in uses the Meta-Wiki OAuth flow.
+The production service is `https://photo-challenge.toolforge.org/`, running as a single-replica `buildservice` in OAuth mode. As of 2027-01-01, the deployed baseline is commit `60bde63` (build `photo-challenge-buildpacks-pipelinerun-dwc7z`), built with the latest Toolforge buildpack versions, Node.js `26.15.0`, and npm `12.2.3`. The root `Procfile` supplies the `web: npm start` process. The service reports as running; `/healthz` remains the required post-restart smoke check, and sign-in uses the Meta-Wiki OAuth flow. The `webservice` CLI now warns that it will be deprecated in favor of `toolforge jobs`; this deployment has not been migrated.
 
 ### Deployment configuration and secrets
 

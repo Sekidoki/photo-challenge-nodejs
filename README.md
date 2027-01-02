@@ -53,7 +53,7 @@ Toolforge Build Service uses the root `Procfile` to run the same `npm start` ent
 
 The production application is deployed at [photo-challenge.toolforge.org](https://photo-challenge.toolforge.org/) as a single-replica Toolforge `buildservice` with persistent storage mounted. It runs in OAuth mode; the public UI never exposes or falls back to BotPassword authentication.
 
-The current production baseline was built on 2026-11-07 from `main` at commit `5e3448a` (build `photo-challenge-buildpacks-pipelinerun-s97m7`). The build reused the Node.js `26.12.1` runtime layer from the previous image; the npm layer was rebuilt and its version was not re-checked during this deploy. After the restart the service reported running and `/healthz` returned HTTP 200, and the home page served the new Codex bento layout. The interactive OAuth sign-in and sandbox-publish checks for this deployment are still pending. See the architecture document for the complete build, restart, verification, rollback, and SSH operating procedure.
+The current production baseline was built on 2027-01-01 from `main` at commit `60bde63` (build `photo-challenge-buildpacks-pipelinerun-dwc7z`) with Node.js `26.15.0` and npm `12.2.3`. After the restart the service reported running, and both `/healthz` and the home page returned HTTP 200. The interactive OAuth sign-in and sandbox-publish checks for this deployment are still pending. See the architecture document for the complete build, restart, verification, rollback, and SSH operating procedure.
 
 ## Usage Overview
 
